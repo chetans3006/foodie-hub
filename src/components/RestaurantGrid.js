@@ -6,7 +6,7 @@ const PromotedRestaurantCard = withPromotedLabel(RestaurantCard);
 
 const RestaurantGrid = ({ restaurants, className = "" }) => (
   <ul
-    className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${className}`}
+    className={`grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${className}`}
   >
     {restaurants.map((restaurant, index) => {
       const Card = restaurant.promoted ? PromotedRestaurantCard : RestaurantCard;

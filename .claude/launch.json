@@ -1,1 +1,0 @@
-{ "version": "0.0.1", "configurations": [ { "name": "static", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/HP/AppData/Local/Temp/claude/s/837595359795/scratchpad/serve.js"], "port": 8099 } ] }

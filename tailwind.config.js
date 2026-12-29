@@ -1,5 +1,5 @@
 module.exports = {
-  content: ["./src/**/*.{js,jsx,ts,tsx}", "./src/index.html"],
+  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
       colors: {
@@ -14,8 +14,18 @@ module.exports = {
           600: "#CF4409",
           700: "#A83606",
         },
-        cream: { 50: "#FFFBF5", 100: "#FDF4E7", 200: "#F8E8D2", 300: "#EFD9BB" },
-        ink: { DEFAULT: "#26201C", 800: "#362E29", 600: "#5F554D", 500: "#756A61" },
+        cream: {
+          50: "#FFFBF5",
+          100: "#FDF4E7",
+          200: "#F8E8D2",
+          300: "#EFD9BB",
+        },
+        ink: {
+          DEFAULT: "#26201C",
+          800: "#362E29",
+          600: "#5F554D",
+          500: "#756A61",
+        },
         leaf: { DEFAULT: "#1D7A4C", 50: "#E8F5EE" },
       },
       fontFamily: {

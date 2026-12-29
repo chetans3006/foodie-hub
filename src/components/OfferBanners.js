@@ -48,7 +48,7 @@ const OfferBanners = () => {
       <h2 id="offers-title" className="section-title">
         Offers for today
       </h2>
-      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {OFFERS.map(({ coupon, heading, photo, className, photoClass, codeClass }) => {
           const isApplied = appliedCode === coupon.code;
           return (
