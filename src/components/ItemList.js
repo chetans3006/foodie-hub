@@ -1,46 +1,36 @@
-import { useDispatch } from "react-redux";
-import { addItem } from "../utils/cartSlice";
+import DishImage from "./DishImage";
+import QuantityControl from "./QuantityControl";
+import VegMark from "./VegMark";
 
-const ItemList = ({ items }) => {
-  const dispatch = useDispatch();
-
-  const handleAddItems = (item) => {
-    dispatch(addItem(item));
-  };
-
-  return (
-    <div className="divide-y divide-gray-100">
-      {items.map((item, index) => (
-        <div
-          key={`${item.id}-${index}`}
-          className="py-4 px-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-        >
-          <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-gray-900">{item.name}</h3>
-
-            <p className="text-sm font-semibold text-gray-800 mt-0.5">
-              ₹{item.price / 1}
+const ItemList = ({ items }) => (
+  <ul className="divide-y divide-ink/10">
+    {items.map((item) => (
+      <li key={item.id} className="flex items-start justify-between gap-5 py-6">
+        <div className="min-w-0 flex-1 pt-1">
+          <VegMark isVeg={item.isVeg} />
+          <h4 className="mt-2 font-display text-lg font-bold leading-snug">
+            {item.name}
+          </h4>
+          <p className="mt-1 font-semibold tabular-nums">₹{item.price}</p>
+          {item.description && (
+            <p className="mt-2 line-clamp-2 text-sm text-ink-600">
+              {item.description}
             </p>
-
-            {item.description && (
-              <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                {item.description}
-              </p>
-            )}
-          </div>
-
-          <div className="shrink-0">
-            <button
-              onClick={() => handleAddItems(item)}
-              className="px-5 py-2 rounded-xl bg-[#FC8019] hover:bg-[#F97316] text-white text-sm font-bold shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105"
-            >
-              Add +
-            </button>
-          </div>
+          )}
         </div>
-      ))}
-    </div>
-  );
-};
+        <div className="flex w-32 shrink-0 flex-col items-center sm:w-36">
+          <DishImage
+            src={item.image}
+            category={item.category}
+            width={320}
+            height={260}
+            className="h-28 w-full rounded-2xl"
+          />
+          <QuantityControl item={item} className="-mt-5 w-28" />
+        </div>
+      </li>
+    ))}
+  </ul>
+);
 
 export default ItemList;

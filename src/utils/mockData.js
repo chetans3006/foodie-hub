@@ -333,7 +333,7 @@ const reslist = [
     deliveryTime: "27 mins",
     rating: "4.1",
     cuisines: ["Pizza", "Italian", "Pastas"],
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500",
+    image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500",
     menu: [
       {
         category: "Pizzas",
@@ -387,7 +387,7 @@ const reslist = [
     deliveryTime: "30 mins",
     rating: "4.3",
     cuisines: ["North Indian", "Mithai", "Snacks"],
-    image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=500",
+    image: "https://images.unsplash.com/photo-1593701461250-d7b22dfd3a77?w=500",
     menu: [
       {
         category: "Sweets",
@@ -608,7 +608,7 @@ const reslist = [
     deliveryTime: "32 mins",
     rating: "4.0",
     cuisines: ["Pizza", "Italian"],
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500",
+    image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500",
     menu: [
       {
         category: "Pizzas",

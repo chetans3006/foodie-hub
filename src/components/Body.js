@@ -1,147 +1,220 @@
-import RestaurantCard, { withPromotedLabel } from "./RestaurantCard";
-import { useState, useContext } from "react";
-import { Link } from "react-router-dom";
-import Shimmer from "./Shimmer";
-import mockData from "../utils/mockData";
+import { useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Clock3, Star } from "lucide-react";
+import {
+  findCategory,
+  getMinutes,
+  popularRestaurants,
+  recommendedDishes,
+  restaurants,
+  searchRestaurants,
+} from "../utils/restaurants";
 import useOnlineStatus from "../utils/useOnlineStatus";
-import UserContext from "../utils/UserContext";
+import usePageTitle from "../utils/usePageTitle";
+import CategoryRail from "./CategoryRail";
+import DishCard from "./DishCard";
+import EmptyState from "./EmptyState";
+import Hero from "./Hero";
+import OfferBanners from "./OfferBanners";
+import RestaurantGrid from "./RestaurantGrid";
+import TopRated from "./TopRated";
 
-const PromotedRestaurantCard = withPromotedLabel(RestaurantCard);
+const FAST_MINUTES = 25;
+
+const SORTS = {
+  recommended: { label: "Recommended", compare: null },
+  time: { label: "Delivery time", compare: (a, b) => getMinutes(a) - getMinutes(b) },
+  costLow: { label: "Cost: low to high", compare: (a, b) => a.cost - b.cost },
+  costHigh: { label: "Cost: high to low", compare: (a, b) => b.cost - a.cost },
+};
+
+const FilterChip = ({ isActive, onClick, icon: Icon, children }) => (
+  <button
+    type="button"
+    aria-pressed={isActive}
+    onClick={onClick}
+    className={`btn !px-4 border ${
+      isActive
+        ? "border-ink bg-ink text-white"
+        : "border-ink/15 bg-white hover:border-ink/40"
+    }`}
+  >
+    <Icon className="h-4 w-4" aria-hidden="true" />
+    {children}
+  </button>
+);
 
 const Body = () => {
-  const [allRestaurants] = useState(mockData);
-  const [listofRestaurants, setListofRestaurants] = useState(mockData);
-  const [searchText, setSearchText] = useState("");
-
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [topRatedOnly, setTopRatedOnly] = useState(false);
+  const [fastOnly, setFastOnly] = useState(false);
+  const [sort, setSort] = useState("recommended");
+  const resultsRef = useRef(null);
   const onlineStatus = useOnlineStatus();
-  const { loggedInUser, setUserName } = useContext(UserContext);
+  usePageTitle("Food delivery from kitchens near you");
 
-  const handleSearch = () => {
-    const filtered = allRestaurants.filter((res) =>
-      res.name.toLowerCase().includes(searchText.toLowerCase()),
-    );
-    setListofRestaurants(filtered);
-  };
+  const query = searchParams.get("q") ?? "";
+  const category = findCategory(searchParams.get("category"));
+  const isSearching = Boolean(query || category);
 
-  const handleTopRated = () => {
-    const filtered = allRestaurants.filter((res) => Number(res.rating) > 4);
-    setListofRestaurants(filtered);
+  const results = useMemo(() => {
+    let list = query ? searchRestaurants(restaurants, query) : restaurants;
+    if (category) {
+      list = list.filter((restaurant) =>
+        restaurant.cuisines.some((cuisine) =>
+          category.cuisines.includes(cuisine),
+        ),
+      );
+    }
+    if (topRatedOnly) list = list.filter((r) => Number(r.rating) > 4);
+    if (fastOnly) list = list.filter((r) => getMinutes(r) <= FAST_MINUTES);
+    const { compare } = SORTS[sort];
+    return compare ? [...list].sort(compare) : list;
+  }, [query, category, topRatedOnly, fastOnly, sort]);
+
+  const handleSearch = (text) => {
+    setSearchParams(text ? { q: text } : {}, { preventScrollReset: true });
+    if (text) {
+      requestAnimationFrame(() =>
+        resultsRef.current?.scrollIntoView({ behavior: "smooth" }),
+      );
+    }
   };
 
   const handleReset = () => {
-    setListofRestaurants(allRestaurants);
-    setSearchText("");
+    setSearchParams({}, { preventScrollReset: true });
+    setTopRatedOnly(false);
+    setFastOnly(false);
+    setSort("recommended");
   };
 
   if (!onlineStatus) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <h1 className="text-xl md:text-2xl font-bold text-center text-gray-800">
-          🔴 You are offline, please check your internet connection!
-        </h1>
+      <div className="shell py-16">
+        <EmptyState
+          as="h1"
+          title="You are offline"
+          text="Check your internet connection. Restaurants will be back as soon as you are."
+        />
       </div>
     );
   }
 
-  if (!listofRestaurants.length) {
-    return <Shimmer />;
-  }
+  const hasFilters =
+    isSearching || topRatedOnly || fastOnly || sort !== "recommended";
+  const heading = query
+    ? `Results for “${query}”`
+    : category
+      ? `${category.label} near you`
+      : "All restaurants near you";
 
   return (
-    <div className="body">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#FC8019] to-[#F97316] text-white p-6 sm:p-10 mb-8 shadow-lg">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight">
-            Hungry? We've got you covered.
-          </h1>
-          <p className="mt-2 text-white/90 text-sm sm:text-base">
-            Order from the best restaurants near you — fast delivery, great
-            taste.
-          </p>
-        </div>
-        <div className="absolute -right-8 -bottom-8 text-[120px] sm:text-[180px] opacity-20 select-none">
-          🍔
-        </div>
-      </section>
+    <>
+      <Hero query={query} onSearch={handleSearch} />
 
-      {/* Search + Filters */}
-      <section className="bg-white rounded-2xl shadow-md p-4 sm:p-5 mb-6">
-        <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-          <div className="flex flex-1 items-center gap-2 bg-[#F8F8F8] border border-gray-200 rounded-full px-4 py-2 focus-within:border-[#FC8019] transition">
-            <span className="text-gray-400">🔍</span>
-            <input
-              type="text"
-              className="flex-1 bg-transparent outline-none text-sm placeholder-gray-400"
-              placeholder="Search restaurants..."
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            />
-            <button
-              onClick={handleSearch}
-              className="px-4 py-1.5 rounded-full bg-[#FC8019] hover:bg-[#F97316] text-white text-sm font-semibold shadow transition-all duration-300"
-            >
-              Search
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              className="px-4 py-2 rounded-full text-sm font-semibold border border-gray-200 bg-white hover:bg-[#FC8019] hover:text-white hover:border-[#FC8019] shadow-sm transition-all duration-300"
-              onClick={handleTopRated}
-            >
-              ⭐ Top Rated
-            </button>
-            <button
-              className="px-4 py-2 rounded-full text-sm font-semibold border border-gray-200 bg-white hover:bg-gray-900 hover:text-white hover:border-gray-900 shadow-sm transition-all duration-300"
-              onClick={handleReset}
-            >
-              Reset
-            </button>
-
-            <div className="flex items-center gap-2 ml-0 sm:ml-2">
-              <label className="text-xs font-semibold text-gray-600">
-                User:
-              </label>
-              <input
-                type="text"
-                className="border border-gray-200 rounded-full px-3 py-1.5 text-sm focus:outline-none focus:border-[#FC8019]"
-                value={loggedInUser || ""}
-                onChange={(e) => setUserName(e.target.value)}
+      <div className="shell space-y-16 pt-12">
+        <CategoryRail active={category?.label} />
+        {!isSearching && (
+          <>
+            <OfferBanners />
+            <section aria-labelledby="popular-title">
+              <h2 id="popular-title" className="section-title">
+                Popular right now
+              </h2>
+              <RestaurantGrid
+                restaurants={popularRestaurants.slice(0, 4)}
+                className="mt-6"
               />
-            </div>
+            </section>
+            <section aria-labelledby="dishes-title">
+              <h2 id="dishes-title" className="section-title">
+                Dishes worth ordering tonight
+              </h2>
+              <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+                {recommendedDishes.map((dish) => (
+                  <DishCard key={`${dish.restaurantId}-${dish.id}`} dish={dish} />
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+
+      {!isSearching && (
+        <div className="mt-16">
+          <TopRated />
+        </div>
+      )}
+
+      <section
+        ref={resultsRef}
+        aria-labelledby="restaurants-title"
+        className={`shell ${isSearching ? "pt-12" : "pt-16"}`}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div>
+            <h2 id="restaurants-title" className="section-title">
+              {heading}
+            </h2>
+            <p className="mt-1 text-ink-600" aria-live="polite">
+              {results.length} {results.length === 1 ? "restaurant" : "restaurants"}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterChip
+              icon={Star}
+              isActive={topRatedOnly}
+              onClick={() => setTopRatedOnly((on) => !on)}
+            >
+              Rated above 4.0
+            </FilterChip>
+            <FilterChip
+              icon={Clock3}
+              isActive={fastOnly}
+              onClick={() => setFastOnly((on) => !on)}
+            >
+              {FAST_MINUTES} mins or less
+            </FilterChip>
+            <select
+              aria-label="Sort restaurants"
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+              className="h-[2.65rem] cursor-pointer rounded-full border border-ink/15 bg-white px-4 text-sm font-semibold hover:border-ink/40"
+            >
+              {Object.entries(SORTS).map(([key, { label }]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-3 py-2 text-sm font-semibold text-brand-600 underline underline-offset-4"
+              >
+                Reset
+              </button>
+            )}
           </div>
         </div>
+
+        {results.length ? (
+          <RestaurantGrid restaurants={results} className="mt-6" />
+        ) : (
+          <div className="mt-8">
+            <EmptyState
+              title="Nothing on the menu for that"
+              text="Try a different dish, restaurant or cuisine, or clear your filters."
+            >
+              <button type="button" className="btn-primary" onClick={handleReset}>
+                Show all restaurants
+              </button>
+            </EmptyState>
+          </div>
+        )}
       </section>
-
-      {/* Section title */}
-      <div className="flex items-baseline justify-between mb-4 px-1">
-        <h2 className="text-lg sm:text-xl font-extrabold text-gray-900">
-          Restaurants near you
-        </h2>
-        <span className="text-xs sm:text-sm text-gray-500">
-          {listofRestaurants.length} places
-        </span>
-      </div>
-
-      {/* Grid */}
-      <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {listofRestaurants.map((restaurant) => (
-          <Link
-            key={restaurant.id}
-            to={"/restaurants/" + restaurant.id}
-            className="block"
-          >
-            {restaurant.promoted ? (
-              <PromotedRestaurantCard {...restaurant} />
-            ) : (
-              <RestaurantCard {...restaurant} />
-            )}
-          </Link>
-        ))}
-      </div>
-    </div>
+    </>
   );
 };
 

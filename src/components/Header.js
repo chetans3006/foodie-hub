@@ -1,171 +1,252 @@
-import { LOGO_URL } from "../utils/Constants";
-import { useState, useContext } from "react";
-import { Link, NavLink } from "react-router-dom";
-import useOnlineStatus from "../utils/useOnlineStatus";
-import UserContext from "../utils/UserContext";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  LogOut,
+  Menu,
+  ReceiptText,
+  Search,
+  ShoppingBag,
+  UserRound,
+  WifiOff,
+  X,
+} from "lucide-react";
+import UserContext from "../utils/UserContext";
+import { useToast } from "../utils/ToastContext";
+import { selectCartCount } from "../utils/cartSlice";
+import useDismiss from "../utils/useDismiss";
+import useOnlineStatus from "../utils/useOnlineStatus";
+import LocationSelector from "./LocationSelector";
+import Logo from "./Logo";
+import Popover from "./Popover";
 
-export const Header = () => {
-  const [btnNameReact, setbtnNameReact] = useState("Login");
-  const { loggedInUser } = useContext(UserContext);
-  const onlineStatus = useOnlineStatus();
-  const Data = useContext(UserContext);
-  console.log(Data);
+const NAV_LINKS = [
+  { to: "/", label: "Home" },
+  { to: "/grocery", label: "Grocery" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+];
 
-  const cartItems = useSelector((store) => store.cart.items);
+const iconButton =
+  "grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors hover:bg-cream-200";
 
-  const navLinkBase =
-    "relative px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#FC8019] transition-colors duration-300";
-  const navLinkActive = "text-[#FC8019]";
+const AccountMenu = ({ user, onLogOut }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const close = useCallback(() => setIsOpen(false), []);
+  const ref = useDismiss(isOpen, close);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <img
-              className="h-10 w-10 md:h-12 md:w-12 object-contain rounded-full ring-2 ring-[#FC8019]/20"
-              src={LOGO_URL}
-              alt="App Logo"
-            />
-            <span className="hidden sm:inline text-lg md:text-xl font-extrabold tracking-tight text-gray-900">
-              Foodie<span className="text-[#FC8019]">Hub</span>
-            </span>
-          </Link>
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-label={`Account menu for ${user.name}`}
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex items-center gap-2 rounded-full p-1 transition-colors hover:bg-cream-200 xl:pr-3"
+      >
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-ink font-display font-bold text-white">
+          {user.name.charAt(0).toUpperCase()}
+        </span>
+        <span className="hidden max-w-[8rem] truncate text-sm font-semibold xl:block">
+          {user.name}
+        </span>
+      </button>
+      <Popover isOpen={isOpen} className="right-0 top-full mt-2 w-64 p-2">
+        <div className="border-b border-ink/10 px-3 pb-3 pt-2">
+          <p className="truncate font-semibold">{user.name}</p>
+          <p className="truncate text-sm text-ink-500">{user.email}</p>
+        </div>
+        <Link
+          to="/account"
+          onClick={close}
+          className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-cream-100"
+        >
+          <ReceiptText className="h-4 w-4" aria-hidden="true" />
+          Profile and orders
+        </Link>
+        <button
+          type="button"
+          onClick={() => {
+            close();
+            onLogOut();
+          }}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-cream-100"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          Logout
+        </button>
+      </Popover>
+    </div>
+  );
+};
 
-          <nav className="hidden md:flex items-center gap-1">
-            <span className="px-3 py-2 text-xs font-medium text-gray-500">
-              {onlineStatus ? "🟢 Online" : "🔴 Offline"}
-            </span>
+export const Header = () => {
+  const { user, logOut } = useContext(UserContext);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const cartCount = useSelector(selectCartCount);
+  const onlineStatus = useOnlineStatus();
+  const showToast = useToast();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => setIsMenuOpen(false), [pathname]);
+
+  const goToLogin = () => navigate("/login", { state: { from: pathname } });
+  const handleLogOut = () => {
+    logOut();
+    showToast("You are logged out");
+  };
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-ink/10 bg-cream-50/95 backdrop-blur">
+      {!onlineStatus && (
+        <p
+          role="alert"
+          className="flex items-center justify-center gap-2 bg-ink px-4 py-2 text-sm text-white"
+        >
+          <WifiOff className="h-4 w-4" aria-hidden="true" />
+          You are offline. Photos and ordering may not work.
+        </p>
+      )}
+
+      <div className="shell flex h-16 items-center gap-2 lg:h-20">
+        <Link to="/" aria-label="Foodie Hub home" className="shrink-0 rounded-xl">
+          <Logo />
+        </Link>
+        <div className="ml-2 hidden min-w-0 md:block">
+          <LocationSelector />
+        </div>
+
+        <nav aria-label="Main" className="ml-auto hidden items-center lg:flex">
+          {NAV_LINKS.map(({ to, label }) => (
             <NavLink
-              to="/"
+              key={to}
+              to={to}
               end
               className={({ isActive }) =>
-                `${navLinkBase} ${isActive ? navLinkActive : ""}`
+                `relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  isActive ? "text-brand-600" : "text-ink-600 hover:text-ink"
+                }`
               }
             >
-              Home
+              {({ isActive }) => (
+                <>
+                  {label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="active-nav"
+                      className="absolute inset-x-3.5 bottom-0.5 h-0.5 rounded-full bg-brand-600"
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
-            <NavLink
-              to="/about"
-              className={({ isActive }) =>
-                `${navLinkBase} ${isActive ? navLinkActive : ""}`
-              }
-            >
-              About
-            </NavLink>
-            <NavLink
-              to="/contact"
-              className={({ isActive }) =>
-                `${navLinkBase} ${isActive ? navLinkActive : ""}`
-              }
-            >
-              Contact
-            </NavLink>
-            <NavLink
-              to="/grocery"
-              className={({ isActive }) =>
-                `${navLinkBase} ${isActive ? navLinkActive : ""}`
-              }
-            >
-              Grocery
-            </NavLink>
-            <NavLink
-              to="/cart"
-              className={({ isActive }) =>
-                `${navLinkBase} flex items-center gap-2 ${isActive ? navLinkActive : ""}`
-              }
-            >
-              <span className="inline-flex items-center gap-1">
-                🛒 <span>Cart</span>
-              </span>
-              <span className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#FC8019] text-white text-xs font-bold">
-                {cartItems.length}
-              </span>
-            </NavLink>
+          ))}
+        </nav>
 
-            <button
-              className="ml-3 px-4 py-2 rounded-full bg-[#FC8019] hover:bg-[#F97316] text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all duration-300"
-              onClick={() => {
-                btnNameReact === "Login"
-                  ? setbtnNameReact("Logout")
-                  : setbtnNameReact("Login");
-              }}
-            >
-              {btnNameReact}
-            </button>
+        <div className="ml-auto flex items-center gap-1 lg:ml-3">
+          <button
+            type="button"
+            aria-label="Search food"
+            onClick={() => navigate("/", { state: { focusSearch: true } })}
+            className={`${iconButton} hidden sm:grid`}
+          >
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </button>
 
-            {loggedInUser && (
-              <div className="ml-3 flex items-center gap-2 pl-3 border-l border-gray-200">
-                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-[#FC8019] to-[#F97316] text-white flex items-center justify-center font-bold text-sm shadow">
-                  {loggedInUser?.charAt(0)?.toUpperCase()}
-                </div>
-                <span className="text-sm font-semibold text-gray-800">
-                  {loggedInUser}
-                </span>
-              </div>
+          <NavLink
+            to="/cart"
+            aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+            className={({ isActive }) =>
+              `${iconButton} relative ${isActive ? "text-brand-600" : ""}`
+            }
+          >
+            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+            {cartCount > 0 && (
+              <motion.span
+                key={cartCount}
+                initial={{ scale: 1.5 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 500, damping: 18 }}
+                className="absolute -right-0.5 -top-0.5 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-brand-600 px-1 text-[11px] font-bold tabular-nums text-white"
+              >
+                {cartCount}
+              </motion.span>
             )}
-          </nav>
+          </NavLink>
 
-          {/* Mobile */}
-          <div className="md:hidden flex items-center gap-3">
-            <NavLink to="/cart" className="relative inline-flex items-center">
-              <span className="text-2xl">🛒</span>
-              <span className="absolute -top-1 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FC8019] text-white text-[10px] font-bold flex items-center justify-center">
-                {cartItems.length}
-              </span>
-            </NavLink>
-            <button
-              className="px-3 py-1.5 rounded-full bg-[#FC8019] hover:bg-[#F97316] text-white text-xs font-semibold shadow"
-              onClick={() => {
-                btnNameReact === "Login"
-                  ? setbtnNameReact("Logout")
-                  : setbtnNameReact("Login");
-              }}
-            >
-              {btnNameReact}
-            </button>
-          </div>
-        </div>
+          {user ? (
+            <AccountMenu user={user} onLogOut={handleLogOut} />
+          ) : (
+            <>
+              <button
+                type="button"
+                aria-label="Login"
+                onClick={goToLogin}
+                className={`${iconButton} sm:hidden`}
+              >
+                <UserRound className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={goToLogin}
+                className="btn-dark ml-2 hidden sm:inline-flex"
+              >
+                Login
+              </button>
+            </>
+          )}
 
-        {/* Mobile nav row */}
-        <div className="md:hidden flex items-center gap-1 overflow-x-auto pb-2 -mx-1 px-1">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `${navLinkBase} ${isActive ? navLinkActive : ""}`
-            }
+          <button
+            type="button"
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
+            onClick={() => setIsMenuOpen((open) => !open)}
+            className={`${iconButton} lg:hidden`}
           >
-            Home
-          </NavLink>
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              `${navLinkBase} ${isActive ? navLinkActive : ""}`
-            }
-          >
-            About
-          </NavLink>
-          <NavLink
-            to="/contact"
-            className={({ isActive }) =>
-              `${navLinkBase} ${isActive ? navLinkActive : ""}`
-            }
-          >
-            Contact
-          </NavLink>
-          <NavLink
-            to="/grocery"
-            className={({ isActive }) =>
-              `${navLinkBase} ${isActive ? navLinkActive : ""}`
-            }
-          >
-            Grocery
-          </NavLink>
+            {isMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
+
+      <AnimatePresence initial={false}>
+        {isMenuOpen && (
+          <motion.div
+            initial={{ height: 0 }}
+            animate={{ height: "auto", transitionEnd: { overflow: "visible" } }}
+            exit={{ height: 0, overflow: "hidden" }}
+            transition={{ duration: 0.22 }}
+            className="overflow-hidden border-t border-ink/10 lg:hidden"
+          >
+            <nav aria-label="Mobile" className="shell py-3">
+              <div className="mb-1 md:hidden">
+                <LocationSelector />
+              </div>
+              {NAV_LINKS.map(({ to, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end
+                  className={({ isActive }) =>
+                    `block rounded-xl px-3 py-3 font-semibold ${
+                      isActive ? "bg-brand-50 text-brand-600" : "hover:bg-cream-100"
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
+
 export default Header;

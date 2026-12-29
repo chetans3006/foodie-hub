@@ -1,34 +1,53 @@
+import { useId } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import ItemList from "./ItemList";
 
-const RestaurantCategory = ({ data, showItems, setShowIndex }) => {
-  return (
-    <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden">
-      <button
-        type="button"
-        className="w-full flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-gray-50 transition"
-        onClick={setShowIndex}
-      >
-        <span className="font-bold text-gray-900 text-base sm:text-lg">
-          {data.category}{" "}
-          <span className="text-gray-500 font-medium">
-            ({data.items.length})
-          </span>
-        </span>
-        <span
-          className={`text-[#FC8019] text-xl transition-transform duration-300 ${
-            showItems ? "rotate-180" : ""
-          }`}
-        >
-          ⌄
-        </span>
-      </button>
+// Controlled accordion: the menu page decides which categories are open.
+const RestaurantCategory = ({ data, showItems, setShowIndex, id }) => {
+  const panelId = useId();
 
-      {showItems && (
-        <div className="border-t border-gray-100 px-2 sm:px-4">
-          <ItemList items={data.items} />
-        </div>
-      )}
-    </div>
+  return (
+    <section id={id} className="panel scroll-mt-44 overflow-hidden">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={showItems}
+          aria-controls={panelId}
+          onClick={setShowIndex}
+          className="flex w-full items-center justify-between px-5 py-5 text-left transition-colors hover:bg-cream-100 focus-visible:ring-inset sm:px-7"
+        >
+          <span className="text-xl font-bold">
+            {data.category}
+            <span className="ml-2 font-sans text-base font-normal text-ink-500">
+              {data.items.length}
+            </span>
+          </span>
+          <ChevronDown
+            className={`h-5 w-5 transition-transform duration-300 ${showItems ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
+      </h3>
+
+      <div id={panelId}>
+        <AnimatePresence initial={false}>
+          {showItems && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25, ease: "easeInOut" }}
+              className="overflow-hidden"
+            >
+              <div className="border-t border-ink/10 px-5 sm:px-7">
+                <ItemList items={data.items} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
   );
 };
 

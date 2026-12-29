@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
-import mockData from "../utils/mockData";
+import { findRestaurant } from "./restaurants";
+
+const SIMULATED_LATENCY = 450;
+
+// null while loading, undefined when no restaurant has this id.
 const useRestaurant = (id) => {
   const [restaurant, setRestaurant] = useState(null);
 
   useEffect(() => {
-    const res = mockData.find((item) => String(item.id) === String(id));
-
-    setRestaurant(res);
+    setRestaurant(null);
+    const timer = setTimeout(
+      () => setRestaurant(findRestaurant(id)),
+      SIMULATED_LATENCY,
+    );
+    return () => clearTimeout(timer);
   }, [id]);
 
   return restaurant;

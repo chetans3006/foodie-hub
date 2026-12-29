@@ -1,39 +1,62 @@
-import React from "react";
+import { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
+import { Provider } from "react-redux";
+import {
+  createBrowserRouter,
+  Outlet,
+  RouterProvider,
+  ScrollRestoration,
+  useLocation,
+} from "react-router-dom";
+import { motion, MotionConfig } from "framer-motion";
 import { Header } from "./components/Header";
 import Body from "./components/Body";
-import About from "./components/About";
-import Contact from "./components/Contact";
-import Restaurantmenu from "./components/Restaurantmenu";
-import Error from "./components/Error";
-import UserContext from "./utils/UserContext";
-import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
-import { lazy, Suspense } from "react";
-import Shimmer from "./components/Shimmer";
-import "./index.css";
-import { useState, useEffect } from "react";
-import { Provider } from "react-redux";
-import appStore from "./utils/appStore";
 import Cart from "./components/Cart";
+import CartBar from "./components/CartBar";
+import Error from "./components/Error";
+import Footer from "./components/Footer";
+import Restaurantmenu from "./components/Restaurantmenu";
+import Shimmer from "./components/Shimmer";
+import ToastProvider from "./components/ToastProvider";
+import appStore from "./utils/appStore";
+import UserProvider from "./utils/UserProvider";
+import "./index.css";
 
+const About = lazy(() => import("./components/About"));
+const Account = lazy(() => import("./components/Account"));
+const Checkout = lazy(() => import("./components/Checkout"));
+const Contact = lazy(() => import("./components/Contact"));
 const Grocery = lazy(() => import("./components/Grocery"));
+const Login = lazy(() => import("./components/Login"));
+
 const AppLayout = () => {
-  const [userName, setUserName] = useState();
-  useEffect(() => {
-    const data = { name: "Chetan Sharma" };
-    setUserName(data.name);
-  }, []);
+  const { pathname } = useLocation();
 
   return (
     <Provider store={appStore}>
-      <UserContext.Provider value={{ loggedInUser: userName, setUserName }}>
-        <div className="app min-h-screen bg-[#F8F8F8] text-gray-900 antialiased">
-          <Header />
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-16">
-            <Outlet />
-          </main>
-        </div>
-      </UserContext.Provider>
+      <UserProvider>
+        <MotionConfig reducedMotion="user">
+          <ToastProvider>
+            <div className="flex min-h-screen flex-col">
+              <Header />
+              <motion.main
+                key={pathname}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+                className="flex-1"
+              >
+                <Suspense fallback={<Shimmer />}>
+                  <Outlet />
+                </Suspense>
+              </motion.main>
+              <Footer />
+              <CartBar />
+            </div>
+            <ScrollRestoration />
+          </ToastProvider>
+        </MotionConfig>
+      </UserProvider>
     </Provider>
   );
 };
@@ -47,15 +70,11 @@ const appRouter = createBrowserRouter([
       { path: "/", element: <Body /> },
       { path: "/about", element: <About /> },
       { path: "/contact", element: <Contact /> },
-      {
-        path: "/grocery",
-        element: (
-          <Suspense fallback={<Shimmer />}>
-            <Grocery />
-          </Suspense>
-        ),
-      },
+      { path: "/grocery", element: <Grocery /> },
       { path: "/cart", element: <Cart /> },
+      { path: "/checkout", element: <Checkout /> },
+      { path: "/login", element: <Login /> },
+      { path: "/account", element: <Account /> },
       { path: "/restaurants/:id", element: <Restaurantmenu /> },
     ],
   },
