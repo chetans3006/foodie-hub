@@ -1,6 +1,7 @@
-import mockData from "./mockData";
-import { COUPONS } from "./coupons";
-import { getDishImage, photoUrl } from "./images";
+// The chat server loads this file in plain Node, which needs the extensions.
+import mockData from "./mockData.js";
+import { COUPONS } from "./coupons.js";
+import { getDishImage, photoUrl } from "./images.js";
 
 const VEG = /\b(veg|veggie|vegetarian|vegetables?|paneer|cauliflower)\b/i;
 const NON_VEG =

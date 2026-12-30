@@ -1,9 +1,7 @@
 import { createSlice, createSelector } from "@reduxjs/toolkit";
 import { findCoupon } from "./coupons";
+import { DELIVERY_FEE, GST_RATE } from "./pricing";
 import { loadState } from "./storage";
-
-export const DELIVERY_FEE = 29;
-export const GST_RATE = 0.05;
 
 // Item ids restart at 1 in every restaurant, so an id alone is not unique.
 export const getCartKey = (item) =>

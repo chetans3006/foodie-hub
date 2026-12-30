@@ -13,6 +13,7 @@ import { Header } from "./components/Header";
 import Body from "./components/Body";
 import Cart from "./components/Cart";
 import CartBar from "./components/CartBar";
+import ChatWidget from "./components/ChatWidget";
 import Error from "./components/Error";
 import Footer from "./components/Footer";
 import Restaurantmenu from "./components/Restaurantmenu";
@@ -52,6 +53,7 @@ const AppLayout = () => {
               </motion.main>
               <Footer />
               <CartBar />
+              <ChatWidget />
             </div>
             <ScrollRestoration />
           </ToastProvider>
