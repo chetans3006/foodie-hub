@@ -1,24 +1,27 @@
-import { createApp } from "./app.js";
-import { createGemini } from "./gemini.js";
+import { fileURLToPath } from "node:url";
+import { createAppFromEnv } from "./fromEnv.js";
 
-const {
-  GEMINI_API_KEY,
-  GEMINI_MODEL,
-  ALLOWED_ORIGINS = "http://localhost:1234",
-  CHAT_DAILY_LIMIT,
-  PORT = 3001,
-} = process.env;
-
-if (!GEMINI_API_KEY) {
-  console.warn("GEMINI_API_KEY is not set. Chat will answer with a setup error.");
+const envFile = fileURLToPath(new URL("../.env", import.meta.url));
+try {
+  process.loadEnvFile(envFile);
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+  console.warn(`No .env file found at ${envFile}`);
 }
 
-const app = createApp({
-  generate: GEMINI_API_KEY
-    ? createGemini({ apiKey: GEMINI_API_KEY, model: GEMINI_MODEL || undefined })
-    : null,
-  allowedOrigins: ALLOWED_ORIGINS.split(",").map((origin) => origin.trim()),
-  perDay: Number(CHAT_DAILY_LIMIT) || undefined,
-});
+if (!process.env.GEMINI_API_KEY?.trim()) {
+  console.warn(
+    `Chat is off: add GEMINI_API_KEY=your_key to ${envFile} and restart.`,
+  );
+}
 
-app.listen(PORT, () => console.log(`Chat server on http://localhost:${PORT}`));
+const port = process.env.PORT || 3001;
+
+createAppFromEnv().listen(port, (error) => {
+  if (error?.code === "EADDRINUSE") {
+    console.error(`Port ${port} is in use. The chat server may already be running.`);
+    process.exit(1);
+  }
+  if (error) throw error;
+  console.log(`Chat server on http://localhost:${port}`);
+});
