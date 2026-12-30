@@ -16,7 +16,7 @@ const Hero = ({ query, onSearch }) => (
         transition={{ duration: 0.45 }}
         className="min-w-0"
       >
-        <h1 className="text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
+        <h1 className="text-[min(2.6rem,11vw)] font-extrabold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
           Good food is right around the{" "}
           <span className="relative inline-block">
             corner

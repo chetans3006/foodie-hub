@@ -10,7 +10,7 @@ const TopRated = () => (
       <h2 id="top-rated-title" className="section-title !text-white">
         Top rated by regulars
       </h2>
-      <ol className="mt-6 grid gap-x-12 md:grid-cols-2">
+      <ol className="mt-6 grid grid-cols-1 gap-x-12 md:grid-cols-2">
         {topRatedRestaurants.map((restaurant) => (
           <li key={restaurant.id} className="border-t border-white/15">
             <Link

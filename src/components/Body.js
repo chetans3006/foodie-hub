@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigationType, useSearchParams } from "react-router-dom";
 import { Clock3, Star } from "lucide-react";
 import {
   findCategory,
@@ -50,12 +50,19 @@ const Body = () => {
   const [fastOnly, setFastOnly] = useState(false);
   const [sort, setSort] = useState("recommended");
   const resultsRef = useRef(null);
+  const navigationType = useNavigationType();
   const onlineStatus = useOnlineStatus();
   usePageTitle("Food delivery from kitchens near you");
 
   const query = searchParams.get("q") ?? "";
   const category = findCategory(searchParams.get("category"));
   const isSearching = Boolean(query || category);
+
+  // Bring results into view for a new search, but let Back restore the scroll.
+  useEffect(() => {
+    if (!isSearching || navigationType === "POP") return;
+    resultsRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [query, category?.label]);
 
   const results = useMemo(() => {
     let list = query ? searchRestaurants(restaurants, query) : restaurants;
@@ -74,11 +81,6 @@ const Body = () => {
 
   const handleSearch = (text) => {
     setSearchParams(text ? { q: text } : {}, { preventScrollReset: true });
-    if (text) {
-      requestAnimationFrame(() =>
-        resultsRef.current?.scrollIntoView({ behavior: "smooth" }),
-      );
-    }
   };
 
   const handleReset = () => {

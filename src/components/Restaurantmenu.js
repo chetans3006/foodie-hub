@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, Check, Search, Tag, X } from "lucide-react";
@@ -81,6 +81,7 @@ const Restaurantmenu = () => {
   const [vegOnly, setVegOnly] = useState(false);
   const [closed, setClosed] = useState([]);
   const [activeCategory, setActiveCategory] = useState(null);
+  const menuRef = useRef(null);
   usePageTitle(restaurant?.name ?? "Menu");
 
   useEffect(() => {
@@ -104,6 +105,15 @@ const Restaurantmenu = () => {
       }))
       .filter((section) => section.items.length);
   }, [restaurant, menuQuery, vegOnly]);
+
+  // Links to a dish land on the menu, not on the restaurant header.
+  useEffect(() => {
+    if (!restaurant || !searchParams.get("dish")) return undefined;
+    const frame = requestAnimationFrame(() =>
+      menuRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [restaurant, searchParams]);
 
   // Highlight the category currently under the sticky toolbar.
   useEffect(() => {
@@ -239,7 +249,10 @@ const Restaurantmenu = () => {
         </nav>
       </div>
 
-      <div className="mt-3 grid items-start gap-8 lg:grid-cols-[14rem_1fr]">
+      <div
+        ref={menuRef}
+        className="mt-3 grid scroll-mt-28 items-start gap-8 lg:scroll-mt-20 lg:grid-cols-[14rem_1fr]"
+      >
         <nav
           aria-label="Menu categories"
           className="sticky top-44 hidden lg:block"

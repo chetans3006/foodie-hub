@@ -14,14 +14,14 @@ const CartItem = ({ item }) => {
       layout="position"
       exit={{ opacity: 0, x: -24 }}
       transition={{ duration: 0.2 }}
-      className="flex gap-4 py-5"
+      className="flex gap-3 py-5 sm:gap-4"
     >
       <DishImage
         src={item.image}
         category={item.category}
         width={200}
         height={200}
-        className="h-20 w-20 shrink-0 rounded-2xl sm:h-24 sm:w-24"
+        className="h-16 w-16 shrink-0 rounded-2xl sm:h-24 sm:w-24"
       />
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0">
@@ -35,9 +35,9 @@ const CartItem = ({ item }) => {
             ₹{item.price} each
           </p>
         </div>
-        <div className="flex items-center gap-2 sm:gap-4">
-          <QuantityControl item={item} className="w-28 shrink-0" />
-          <p className="ml-auto w-14 text-right font-bold tabular-nums">
+        <div className="flex items-center gap-1 sm:gap-4">
+          <QuantityControl item={item} className="w-24 shrink-0 sm:w-28" />
+          <p className="ml-auto w-12 sm:w-14 text-right font-bold tabular-nums">
             ₹{item.price * item.quantity}
           </p>
           <button

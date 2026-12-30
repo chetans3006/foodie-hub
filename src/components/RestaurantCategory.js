@@ -8,7 +8,7 @@ const RestaurantCategory = ({ data, showItems, setShowIndex, id }) => {
   const panelId = useId();
 
   return (
-    <section id={id} className="panel scroll-mt-44 overflow-hidden">
+    <section id={id} className="panel scroll-mt-28 lg:scroll-mt-20 overflow-hidden">
       <h3>
         <button
           type="button"
